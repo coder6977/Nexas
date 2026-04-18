@@ -1,0 +1,223 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;700&display=swap');
+
+@theme {
+  --font-display: "Space Mono", monospace;
+  --font-body: "Inter", -apple-system, sans-serif;
+
+  /* Color System */
+  --color-dark-base: #0A0E27;
+  --color-dark-secondary: #1A1F3A;
+  --color-neon-cyan: #00D9FF;
+  --color-neon-magenta: #FF006E;
+  --color-neon-green: #00FFA3;
+  --color-text-primary: #E0E0E0;
+  --color-text-secondary: #B8B8B8;
+  --color-border: #404060;
+  
+  /* Motion Tokens */
+  --transition-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --transition-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  body {
+    @apply bg-dark-base text-text-primary font-body antialiased selection:bg-neon-cyan/30 selection:text-white;
+    background-color: var(--color-dark-base);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    @apply pointer-events-none z-[100] opacity-[0.03];
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+
+  h1, h2, h3, h4, .font-mono-display {
+    @apply font-display uppercase tracking-[-2px] leading-[1.1];
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-dark-base;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-neon-cyan/50 hover:bg-neon-cyan transition-colors;
+  }
+}
+
+@layer components {
+  /* Scanlines Overlay */
+  .scanlines {
+    @apply fixed inset-0 pointer-events-none z-[99] opacity-[0.015];
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.25) 50%
+    ), linear-gradient(
+      90deg,
+      rgba(255, 0, 0, 0.06),
+      rgba(0, 255, 0, 0.02),
+      rgba(0, 0, 255, 0.06)
+    );
+    background-size: 100% 2px, 3px 100%;
+  }
+
+  /* Structural Grid (Trust Anchor) */
+  .app-grid {
+    @apply grid min-h-screen relative z-10;
+    grid-template-columns: 100px 1fr 340px;
+    grid-template-rows: 100px 1fr 100px;
+  }
+
+  .rail {
+    @apply row-[1/4] border-r border-border flex flex-col items-center justify-between py-12;
+  }
+
+  .rail-text {
+    @apply font-display text-[10px] tracking-[4px] uppercase text-text-secondary/40;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .header-area {
+    @apply col-[2/4] border-b border-border flex items-center justify-between px-16 bg-dark-base/80 backdrop-blur-sm;
+  }
+
+  .main-area {
+    @apply col-[2/3] flex flex-col justify-center px-16 relative overflow-hidden;
+    background: radial-gradient(circle at 20% 50%, rgba(0, 217, 255, 0.03) 0%, transparent 50%);
+  }
+
+  .sidebar-area {
+    @apply col-[3/4] border-l border-border p-12 flex flex-col gap-12 overflow-y-auto bg-dark-secondary/20;
+  }
+
+  .footer-area {
+    @apply col-[2/4] border-t border-border flex items-center justify-between px-16 bg-dark-base/80 backdrop-blur-sm;
+  }
+
+  /* Interaction Components */
+  .btn-cta {
+    @apply relative inline-flex items-center justify-center px-8 py-4 font-display text-[11px] uppercase tracking-[1px] border border-neon-cyan text-neon-cyan bg-transparent cursor-pointer transition-all duration-200 overflow-hidden active:scale-[0.98] hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(0,217,255,0.6),inset_0_0_20px_rgba(0,217,255,0.1)];
+  }
+
+  .btn-cta::before {
+    @apply absolute inset-0 bg-neon-cyan opacity-10 -z-1 transition-opacity duration-200;
+  }
+
+  .neon-card {
+    @apply bg-dark-secondary/10 border border-border p-8 transition-all duration-300 relative cursor-pointer hover:border-neon-cyan/60 hover:-translate-y-1 hover:shadow-[0_8px_24px_rgba(0,217,255,0.1)];
+  }
+
+  .neon-card h3 {
+    @apply font-display text-sm tracking-[1px] mb-4 text-white uppercase;
+  }
+
+  .neon-card p {
+    @apply text-xs text-text-secondary leading-relaxed;
+  }
+
+  /* Hierarchy & Labels */
+  .label-accent {
+    @apply font-display text-[10px] uppercase tracking-[2px] text-neon-cyan;
+  }
+
+  .status-indicator {
+    @apply flex items-center gap-3 text-[10px] font-display tracking-[1px];
+  }
+
+  .dot-glow {
+    @apply w-2 h-2 rounded-full;
+    box-shadow: 0 0 10px currentColor;
+  }
+
+  .glow-red {
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+    text-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+  }
+}
+
+/* Custom Keyframes from Vibe Prompt */
+@keyframes neonPulse {
+  0%, 100% { text-shadow: 0 0 20px rgba(0, 217, 255, 0.8); }
+  50% { text-shadow: 0 0 10px rgba(0, 217, 255, 0.4); }
+}
+
+@keyframes slideInStable {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-neon-pulse { animation: neonPulse 2s infinite; }
+.animate-reveal { animation: slideInStable 0.6s var(--transition-reveal) forwards; opacity: 0; }
+
+@media (max-width: 1280px) {
+  .app-grid {
+    grid-template-columns: 80px 1fr 300px;
+    grid-template-rows: 80px 1fr 80px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .app-grid {
+    grid-template-columns: 80px 1fr;
+    grid-template-rows: 80px 1fr auto;
+  }
+  .sidebar-area {
+    @apply col-[2/3] border-l-0 border-t;
+  }
+  .header-area, .footer-area {
+    @apply col-[2/3] px-8;
+  }
+  .main-area {
+    @apply px-8;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-grid {
+    @apply flex flex-col min-h-screen;
+    display: flex;
+  }
+  .rail {
+    @apply hidden;
+  }
+  .header-area {
+    @apply px-6 py-6 border-b border-border h-auto flex-col items-start gap-4;
+  }
+  .main-area {
+    @apply px-6 py-12 min-h-0 flex-1;
+  }
+  .sidebar-area {
+    @apply px-6 py-12 border-t border-border bg-dark-secondary/10;
+  }
+  .footer-area {
+    @apply px-6 py-8 border-t border-border flex-col items-start gap-6;
+  }
+  
+  /* Responsive Typography */
+  h1 {
+    @apply !text-5xl;
+  }
+  h2 {
+    @apply !text-3xl;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    @apply !text-4xl;
+  }
+  .neon-card {
+    @apply p-6;
+  }
+}
